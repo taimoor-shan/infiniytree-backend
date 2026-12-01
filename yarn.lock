@@ -12065,9 +12065,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"medusa-plugin-sales-commission@file:./vendor/medusa-plugin-sales-commission-0.3.0.tgz::locator=medusa-starter-default%40workspace%3A.":
-  version: 0.3.0
-  resolution: "medusa-plugin-sales-commission@file:./vendor/medusa-plugin-sales-commission-0.3.0.tgz::locator=medusa-starter-default%40workspace%3A."
+"medusa-plugin-sales-commission@file:./vendor/medusa-plugin-sales-commission-0.4.0.tgz::locator=medusa-starter-default%40workspace%3A.":
+  version: 0.4.0
+  resolution: "medusa-plugin-sales-commission@file:./vendor/medusa-plugin-sales-commission-0.4.0.tgz::locator=medusa-starter-default%40workspace%3A."
   peerDependencies:
     "@medusajs/admin-sdk": 2.18.0
     "@medusajs/cli": 2.18.0
@@ -12077,7 +12077,7 @@ __metadata:
     "@medusajs/medusa": 2.18.0
     "@medusajs/test-utils": 2.18.0
     "@medusajs/ui": 4.2.0
-  checksum: 8626cb02bc278237b426119fb761951be033fa41b128e5679f0d26731c097e87d1c3adac6e9dacb0dc12b39b609595ea8f96a9fdb5510de73e3fc4a2b9732d63
+  checksum: 42d2b074ee8fb3b9cb88093bc55882eea3d157c817ce2144ccc04907dd9cf30c9c4c072f5edfe7de373916a35d2a065eebfc78de3d7363b4aece818db03fcedc
   languageName: node
   linkType: hard
 
@@ -12124,7 +12124,7 @@ __metadata:
     awilix: ^8.0.1
     google-translate-api-x: ^10.7.2
     jest: ^29.7.0
-    medusa-plugin-sales-commission: "file:./vendor/medusa-plugin-sales-commission-0.3.0.tgz"
+    medusa-plugin-sales-commission: "file:./vendor/medusa-plugin-sales-commission-0.4.0.tgz"
     minio: ^8.0.6
     pg: ^8.13.0
     prop-types: ^15.8.1
