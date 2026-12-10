@@ -49,10 +49,14 @@ const BannerBox = ({ store }: { store: HttpTypes.AdminStore }) => {
   const save = useMutation({
     // The store's metadata is replaced as a whole when saved, so the keys that
     // are not the banner's are sent back with it (see `withHomeBanner`).
-    mutationFn: () =>
-      sdk.admin.store.update(store.id, {
-        metadata: withHomeBanner(store.metadata, form),
-      }),
+    // Read fresh just before saving, so a save made a moment ago in the
+    // Homepage partners box is not written back over.
+    mutationFn: async () => {
+      const { store: latest } = await sdk.admin.store.retrieve(store.id)
+      return sdk.admin.store.update(store.id, {
+        metadata: withHomeBanner(latest.metadata, form),
+      })
+    },
     onSuccess: () => {
       // The store page reads the same record, and so does this widget.
       queryClient.invalidateQueries({ queryKey: ["store"] })

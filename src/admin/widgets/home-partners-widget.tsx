@@ -17,6 +17,7 @@ import ImageUpload from "../components/image-upload"
 import { sdk } from "../lib/client"
 import {
   MAX_PARTNERS,
+  HomePartnersForm,
   PartnerForm,
   checkHomePartners,
   checkPartner,
@@ -128,19 +129,39 @@ const PartnerRow = ({
   )
 }
 
+/** A row in the editor: the partner plus an id that follows it when rows move. */
+type Row = PartnerForm & { rowId: number }
+
+let nextRowId = 1
+const withRowIds = (form: HomePartnersForm) => ({
+  ...form,
+  partners: form.partners.map((partner) => ({ ...partner, rowId: nextRowId++ })),
+})
+const withoutRowIds = (form: { partners: Row[]; hidden: boolean }): HomePartnersForm => ({
+  ...form,
+  partners: form.partners.map(({ rowId: _rowId, ...partner }) => partner),
+})
+
 const PartnersBox = ({ store }: { store: HttpTypes.AdminStore }) => {
   const queryClient = useQueryClient()
   const saved = readHomePartners(store.metadata)
-  const [form, setForm] = useState(saved)
+  const [rows, setForm] = useState<{ partners: Row[]; hidden: boolean }>(() =>
+    withRowIds(saved)
+  )
+  const form = withoutRowIds(rows)
 
   const rowErrors = form.partners.some((partner) => checkPartner(partner))
   const listError = checkHomePartners(form)
   const dirty = !sameHomePartners(form, saved)
 
-  const updatePartner = (index: number, partner: PartnerForm) =>
+  // By row id, not position: an upload that finishes after its row moved or
+  // was removed must not land on another partner.
+  const updatePartner = (rowId: number, partner: PartnerForm) =>
     setForm((current) => ({
       ...current,
-      partners: current.partners.map((p, i) => (i === index ? partner : p)),
+      partners: current.partners.map((p) =>
+        p.rowId === rowId ? { ...partner, rowId } : p
+      ),
     }))
 
   const movePartner = (from: number, to: number) =>
@@ -151,22 +172,26 @@ const PartnersBox = ({ store }: { store: HttpTypes.AdminStore }) => {
       return { ...current, partners }
     })
 
-  const removePartner = (index: number) =>
+  const removePartner = (rowId: number) =>
     setForm((current) => ({
       ...current,
-      partners: current.partners.filter((_, i) => i !== index),
+      partners: current.partners.filter((p) => p.rowId !== rowId),
     }))
 
   const save = useMutation({
     // The store's metadata is replaced as a whole when saved, so the keys that
     // are not the partners' (the video banner's among them) go back with it.
-    mutationFn: () =>
-      sdk.admin.store.update(store.id, {
-        metadata: withHomePartners(store.metadata, form),
-      }),
+    // The metadata is read fresh just before saving, so a save made a moment
+    // ago in the video banner box is not written back over.
+    mutationFn: async () => {
+      const { store: latest } = await sdk.admin.store.retrieve(store.id)
+      return sdk.admin.store.update(store.id, {
+        metadata: withHomePartners(latest.metadata, form),
+      })
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["store"] })
-      setForm(normalizeHomePartners(form))
+      setForm(withRowIds(normalizeHomePartners(form)))
       toast.success("Homepage partners saved")
     },
     onError: (error: Error) => {
@@ -188,15 +213,15 @@ const PartnersBox = ({ store }: { store: HttpTypes.AdminStore }) => {
         </Text>
       </div>
 
-      {form.partners.map((partner, index) => (
+      {rows.partners.map(({ rowId, ...partner }, index) => (
         <PartnerRow
-          key={index}
+          key={rowId}
           index={index}
-          count={form.partners.length}
+          count={rows.partners.length}
           partner={partner}
-          onChange={(next) => updatePartner(index, next)}
+          onChange={(next) => updatePartner(rowId, next)}
           onMove={(to) => movePartner(index, to)}
-          onRemove={() => removePartner(index)}
+          onRemove={() => removePartner(rowId)}
         />
       ))}
 
@@ -209,7 +234,7 @@ const PartnersBox = ({ store }: { store: HttpTypes.AdminStore }) => {
           onClick={() =>
             setForm((current) => ({
               ...current,
-              partners: [...current.partners, emptyPartner()],
+              partners: [...current.partners, { ...emptyPartner(), rowId: nextRowId++ }],
             }))
           }
         >
@@ -247,7 +272,7 @@ const PartnersBox = ({ store }: { store: HttpTypes.AdminStore }) => {
             size="small"
             variant="secondary"
             type="button"
-            onClick={() => setForm(saved)}
+            onClick={() => setForm(withRowIds(saved))}
             disabled={save.isPending}
           >
             Discard changes
