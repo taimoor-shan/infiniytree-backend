@@ -138,8 +138,25 @@ describe("OrderConfirmedEmail discount", () => {
     expect(readable(emailOf({ ...discounted, locale: "hu-HU" }))).toContain("ÁFA (27%)")
     expect(readable(emailOf({ ...discounted, locale: "en" }))).toContain("VAT (27%)")
 
-    const abroad = { ...discounted, shipping_address: { country_code: "de" } }
-    expect(readable(emailOf({ ...abroad, locale: "de-DE" }))).toContain("MwSt. (0%)")
+    // The rate comes from the order's own totals, never from its country:
+    // Austria and Germany were 0 % (reverse charge) until 2026-12-15
+    const reverseCharge = { ...discounted, tax_total: 0, shipping_address: { country_code: "de" } }
+    expect(readable(emailOf({ ...reverseCharge, locale: "de-DE" }))).toContain("MwSt. (0%)")
+
+    const austria = {
+      ...discounted,
+      currency_code: "eur",
+      subtotal: 3250,
+      shipping_total: 80,
+      discount_total: 0,
+      discount_subtotal: 0,
+      discount_codes: [],
+      tax_total: 666,
+      shipping_address: { country_code: "at" },
+    }
+    expect(readable(emailOf({ ...austria, locale: "de-AT" }))).toContain("MwSt. (20%)")
+    const germany = { ...austria, tax_total: 632.7, shipping_address: { country_code: "de" } }
+    expect(readable(emailOf({ ...germany, locale: "de-DE" }))).toContain("MwSt. (19%)")
   })
 })
 

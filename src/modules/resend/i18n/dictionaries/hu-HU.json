@@ -212,6 +212,7 @@
   "invoice.vat": "ÁFA",
   "invoice.total": "Végösszeg",
   "invoice.vatNote.domestic": "27% ÁFA-t tartalmaz a magyar ÁFA-törvény szerint.",
+  "invoice.vatNote.charged": "{rate}% ÁFA-t tartalmaz.",
   "invoice.vatNote.reverseCharge": "Fordított adózás (az ÁFA-irányelv 196. cikke) — ÁFA nem kerül felszámításra.",
   "invoice.paymentInformation": "Fizetési információk",
   "invoice.beneficiary": "Kedvezményezett",

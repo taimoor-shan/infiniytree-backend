@@ -212,6 +212,7 @@
   "invoice.vat": "VAT",
   "invoice.total": "Total",
   "invoice.vatNote.domestic": "Includes 27% VAT per Hungarian VAT law.",
+  "invoice.vatNote.charged": "Includes {rate}% VAT.",
   "invoice.vatNote.reverseCharge": "Reverse charge applies (Art. 196 VAT Directive) — VAT not charged.",
   "invoice.paymentInformation": "Payment Information",
   "invoice.beneficiary": "Beneficiary",
