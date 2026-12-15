@@ -3,7 +3,10 @@
  *
  * Business rules:
  *   - Hungary (hu): 27% VAT — standard domestic rate
- *   - Germany (de), Austria (at): 0% — B2B reverse charge (Art. 196 VAT Directive)
+ *   - Austria (at): 20%, Germany (de): 19% — charged to every buyer, so the
+ *     storefront can show gross prices ("inkl. 20 % MwSt."). Decided by the
+ *     owner on 2026-12-15; it used to be 0% (B2B reverse charge). The live
+ *     rates were set in the admin then; this keeps a re-run from undoing it.
  *
  * Run: yarn medusa exec ./src/scripts/seed-tax.ts
  */
@@ -14,8 +17,8 @@ import { createTaxRegionsWorkflow } from "@medusajs/medusa/core-flows"
 
 const TAX_RATES: Record<string, number> = {
   hu: 27,   // Hungary — standard VAT
-  at: 0,    // Austria — reverse charge
-  de: 0,    // Germany — reverse charge
+  at: 20,   // Austria — standard VAT
+  de: 19,   // Germany — standard VAT
 }
 
 const DEFAULT_RATE = 0 // any country not listed above gets 0%
