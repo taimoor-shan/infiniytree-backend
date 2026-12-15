@@ -110,9 +110,7 @@ export function OrderConfirmedEmail(props: OrderConfirmedEmailProps) {
   // The rate the order was charged, never assumed by country (AT/DE went
   // from 0 % to 20 % / 19 % on 2026-12-15)
   const vatLabel = `${t("email.orderConfirmed.vat")} (${appliedVatRate({
-    subtotal,
-    shipping: shipping_total,
-    discount,
+    total,
     tax: tax_total,
   })}%)`
   const orderDate = created_at

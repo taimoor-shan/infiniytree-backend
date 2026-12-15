@@ -178,12 +178,12 @@ describe("the invoice's language", () => {
 
   it("writes the VAT an Austrian or German order was charged, not a reverse charge note", () => {
     // (3000 − 600 + 230) × 19 % = 499.70; AT/DE pay VAT since 2026-12-15
-    const charged = mapOrderToInvoice({ ...german, tax_total: 499.7 }, bank).totals
+    const charged = mapOrderToInvoice({ ...german, tax_total: 499.7, total: 3129.7 }, bank).totals
     expect(charged.vatLabel).toBe("MwSt. (19%)")
     expect(charged.vatNote).toBe("Enthält 19 % MwSt.")
 
     const austria = mapOrderToInvoice(
-      { ...german, locale: "de-AT", tax_total: 526, shipping_address: { ...german.shipping_address, country_code: "at" } },
+      { ...german, locale: "de-AT", tax_total: 526, total: 3156, shipping_address: { ...german.shipping_address, country_code: "at" } },
       bank
     ).totals
     expect(austria.vatLabel).toBe("MwSt. (20%)")

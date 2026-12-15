@@ -95,20 +95,18 @@ export function isHungarian(order: InvoiceOrderData): boolean {
 
 /**
  * The VAT rate the order was charged, in percent, from its own totals: the
- * VAT over what it was charged on (products less discount, plus delivery).
- * 0 when no VAT was charged. Rounded to one decimal, which hides the cent
- * rounding of the totals. Austria and Germany were 0 % (reverse charge) until
- * 2026-12-15 and 20 % / 19 % since, so the rate is never assumed by country.
+ * VAT over what it was charged on, which is the total without the VAT (so a
+ * discount, net or gross, cannot skew it). 0 when no VAT was charged.
+ * Rounded to one decimal, which hides the cent rounding of the totals.
+ * Austria and Germany were 0 % (reverse charge) until 2026-12-15 and
+ * 20 % / 19 % since, so the rate is never assumed by country.
  */
 export function appliedVatRate(totals: {
-  subtotal?: number | null
-  shipping?: number | null
-  discount?: number | null
+  total?: number | null
   tax?: number | null
 }): number {
   const tax = Number(totals.tax ?? 0)
-  const base =
-    Number(totals.subtotal ?? 0) + Number(totals.shipping ?? 0) - Number(totals.discount ?? 0)
+  const base = Number(totals.total ?? 0) - tax
   if (!(tax > 0) || !(base > 0)) return 0
   return Math.round((tax / base) * 1000) / 10
 }

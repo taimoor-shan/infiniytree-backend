@@ -126,6 +126,8 @@ describe("OrderConfirmedEmail discount", () => {
     const { discount_subtotal: _net, discount_codes: _codes, ...old } = discounted
 
     expect(readable(emailOf({ ...old, locale: "hu-HU" }))).toContain("−1 385 454 Ft")
+    // The rate does not depend on which discount figure the email has
+    expect(readable(emailOf({ ...old, locale: "hu-HU" }))).toContain("ÁFA (27%)")
   })
 
   it("has no discount row for an order without one", () => {
@@ -152,10 +154,11 @@ describe("OrderConfirmedEmail discount", () => {
       discount_subtotal: 0,
       discount_codes: [],
       tax_total: 666,
+      total: 3996,
       shipping_address: { country_code: "at" },
     }
     expect(readable(emailOf({ ...austria, locale: "de-AT" }))).toContain("MwSt. (20%)")
-    const germany = { ...austria, tax_total: 632.7, shipping_address: { country_code: "de" } }
+    const germany = { ...austria, tax_total: 632.7, total: 3962.7, shipping_address: { country_code: "de" } }
     expect(readable(emailOf({ ...germany, locale: "de-DE" }))).toContain("MwSt. (19%)")
   })
 })
