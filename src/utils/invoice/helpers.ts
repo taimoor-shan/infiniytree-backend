@@ -93,14 +93,39 @@ export function isHungarian(order: InvoiceOrderData): boolean {
   return order.shipping_address?.country_code?.toLowerCase() === "hu"
 }
 
-/** VAT label for the totals section. */
-export function getVatLabel(order: InvoiceOrderData, t: Translate): string {
-  return `${t("invoice.vat")} (${isHungarian(order) ? 27 : 0}%)`
+/**
+ * The VAT rate the order was charged, in percent, from its own totals: the
+ * VAT over what it was charged on, which is the total without the VAT (so a
+ * discount, net or gross, cannot skew it). 0 when no VAT was charged.
+ * Rounded to one decimal, which hides the cent rounding of the totals.
+ * Austria and Germany were 0 % (reverse charge) until 2026-12-15 and
+ * 20 % / 19 % since, so the rate is never assumed by country.
+ */
+export function appliedVatRate(totals: {
+  total?: number | null
+  tax?: number | null
+}): number {
+  const tax = Number(totals.tax ?? 0)
+  const base = Number(totals.total ?? 0) - tax
+  if (!(tax > 0) || !(base > 0)) return 0
+  return Math.round((tax / base) * 1000) / 10
 }
 
-/** Legal VAT note — the wording of the current invoice, in the customer's language. */
+/** VAT label for the totals section. */
+export function getVatLabel(order: InvoiceOrderData, t: Translate): string {
+  return `${t("invoice.vat")} (${appliedVatRate(getTotals(order))}%)`
+}
+
+/**
+ * Legal VAT note in the customer's language: Hungarian VAT for a Hungarian
+ * order, the charged rate for another order that was charged VAT, else the
+ * reverse charge note (orders without VAT, as AT/DE were before 2026-12-15).
+ */
 export function getVatNote(order: InvoiceOrderData, t: Translate): string {
-  return t(isHungarian(order) ? "invoice.vatNote.domestic" : "invoice.vatNote.reverseCharge")
+  if (isHungarian(order)) return t("invoice.vatNote.domestic")
+  const rate = appliedVatRate(getTotals(order))
+  if (rate > 0) return t("invoice.vatNote.charged", { rate })
+  return t("invoice.vatNote.reverseCharge")
 }
 
 /** Extract VAT number from order or shipping-address metadata. */

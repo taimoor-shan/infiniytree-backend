@@ -3,6 +3,7 @@ import { EmailLayout } from "./layout"
 import { createTranslator, resolveLocale } from "../i18n"
 import { formatPrice } from "../i18n/money"
 import { discountLabel } from "../../../utils/order-discount"
+import { appliedVatRate } from "../../../utils/invoice/helpers"
 
 export interface OrderConfirmedEmailProps {
   id: string
@@ -102,12 +103,16 @@ export function OrderConfirmedEmail(props: OrderConfirmedEmailProps) {
   const resolvedLocale = resolveLocale(locale)
 
   const orderNumber = display_id || id?.slice(-8) || "—"
-  const isHU = shipping_address?.country_code?.toLowerCase() === "hu"
-  const vatLabel = `${t("email.orderConfirmed.vat")} (${isHU ? 27 : 0}%)`
   // Every row of the totals is net, so the discount is too: `discount_total`
   // also counts the VAT on it and would not add up (it serves orders queued
   // before the net figure was sent)
   const discount = discount_subtotal ?? discount_total
+  // The rate the order was charged, never assumed by country (AT/DE went
+  // from 0 % to 20 % / 19 % on 2026-12-15)
+  const vatLabel = `${t("email.orderConfirmed.vat")} (${appliedVatRate({
+    total,
+    tax: tax_total,
+  })}%)`
   const orderDate = created_at
     ? new Date(created_at).toLocaleDateString(resolvedLocale, {
         year: "numeric",

@@ -212,6 +212,7 @@
   "invoice.vat": "MwSt.",
   "invoice.total": "Gesamt",
   "invoice.vatNote.domestic": "Enthält 27 % MwSt. gemäß ungarischem Umsatzsteuergesetz.",
+  "invoice.vatNote.charged": "Enthält {rate} % MwSt.",
   "invoice.vatNote.reverseCharge": "Steuerschuldnerschaft des Leistungsempfängers (Art. 196 MwSt-Systemrichtlinie) — Umsatzsteuer nicht berechnet.",
   "invoice.paymentInformation": "Zahlungsinformationen",
   "invoice.beneficiary": "Begünstigter",

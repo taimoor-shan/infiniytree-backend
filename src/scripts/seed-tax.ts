@@ -3,7 +3,10 @@
  *
  * Business rules:
  *   - Hungary (hu): 27% VAT — standard domestic rate
- *   - Germany (de), Austria (at): 0% — B2B reverse charge (Art. 196 VAT Directive)
+ *   - Austria (at): 20%, Germany (de): 19% — charged to every buyer, so the
+ *     storefront can show gross prices ("inkl. 20 % MwSt."). Decided by the
+ *     owner on 2026-12-15; it used to be 0% (B2B reverse charge). The live
+ *     rates were set in the admin then; this keeps a re-run from undoing it.
  *
  * Run: yarn medusa exec ./src/scripts/seed-tax.ts
  */
@@ -14,8 +17,8 @@ import { createTaxRegionsWorkflow } from "@medusajs/medusa/core-flows"
 
 const TAX_RATES: Record<string, number> = {
   hu: 27,   // Hungary — standard VAT
-  at: 0,    // Austria — reverse charge
-  de: 0,    // Germany — reverse charge
+  at: 20,   // Austria — standard VAT
+  de: 19,   // Germany — standard VAT
 }
 
 const DEFAULT_RATE = 0 // any country not listed above gets 0%
@@ -57,11 +60,11 @@ export default async function seedTaxData({ container }: ExecArgs) {
   // Get all default tax rates directly from the tax_rate table
   const allDefaultRates = await taxModuleService.listTaxRates(
     { is_default: true } as any,
-    { select: ["id", "rate", "code", "tax_region_id"] }
+    { select: ["id", "rate", "code", "name", "tax_region_id"] }
   )
 
   // Map for quick lookup: country_code → { regionId, rateId, rate }
-  const rateByCountry = new Map<string, { regionId: string; rateId?: string; rate?: number }>()
+  const rateByCountry = new Map<string, { regionId: string; rateId?: string; rate?: number; name?: string }>()
   for (const tr of allTaxRegions) {
     const code = (tr as any).country_code?.toLowerCase()
     if (!code || !countryCodes.has(code)) continue
@@ -77,6 +80,7 @@ export default async function seedTaxData({ container }: ExecArgs) {
       regionId: (taxRegion as any).id,
       rateId: rate.id,
       rate: (rate as any).rate,
+      name: (rate as any).name,
     })
   }
 
@@ -100,9 +104,11 @@ export default async function seedTaxData({ container }: ExecArgs) {
     }
 
     // Tax region exists — check its default rate
-    const { regionId, rateId, rate: currentRate } = existing
+    const { regionId, rateId, rate: currentRate, name: currentName } = existing
+    const expectedName = expectedRate === 0 ? "VAT (Reverse Charge)" : "VAT"
 
-    if (currentRate === expectedRate) {
+    // The name too: a rate raised from 0 % must not keep "Reverse Charge"
+    if (currentRate === expectedRate && (currentName === undefined || currentName === expectedName)) {
       logger.info(`[seed-tax] ${code.toUpperCase()}: rate already ${expectedRate}% — skipping`)
       continue
     }
