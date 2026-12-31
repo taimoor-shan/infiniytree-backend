@@ -108,9 +108,10 @@ def main():
             % (sql_text(after), page["id"], sql_text(before))
         )
     stmts.append("commit;")
+    # SQL goes in on stdin: the page HTML is far too long for a command line.
     out = subprocess.run(
-        ["psql", db, "-v", "ON_ERROR_STOP=1", "-At", "-c", "\n".join(stmts)],
-        check=True, capture_output=True, text=True,
+        ["psql", db, "-v", "ON_ERROR_STOP=1", "-At", "-f", "-"],
+        input="\n".join(stmts), check=True, capture_output=True, text=True,
     ).stdout
     counts = [l for l in out.splitlines() if l.startswith("UPDATE")]
     print("updates:", counts)
