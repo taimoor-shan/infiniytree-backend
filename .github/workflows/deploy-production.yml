@@ -7,6 +7,11 @@ name: Deploy production
 #   mode = inspect   read-only check of the server (start here)
 #   mode = deploy    backend: pull master, database backup, build, migrate,
 #                    restart, health check; then storefront: pull, build, restart
+#   mode = page-edits  apply reviewed text edits to CMS pages (table `page`):
+#                    each file in `edits` (ops/policy-fixes/*.json, in order) is
+#                    dry-run, then applied by ops/policy-fixes/apply_page_edits.py,
+#                    which dumps the page table to ~/backups first and refreshes
+#                    the storefront's pages cache (target is ignored)
 #   mode = media-backup  install the nightly off-site media backup (cron) and
 #                    run it once; needs the MEDIA_BACKUP_R2_* keys in the
 #                    backend's .env (target is ignored)
@@ -21,8 +26,12 @@ on:
       mode:
         description: "inspect (read-only), deploy, or media-backup (set up the nightly media backup)"
         type: choice
-        options: [inspect, deploy, media-backup]
+        options: [inspect, deploy, media-backup, page-edits]
         default: inspect
+      edits:
+        description: "page-edits only: space-separated JSON files under ops/policy-fixes/, applied in order"
+        type: string
+        default: ""
       target:
         description: "What to deploy (backend always goes before storefront)"
         type: choice
@@ -60,7 +69,37 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
+      - name: Apply CMS page edits
+        if: inputs.mode == 'page-edits'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          EDITS: ${{ inputs.edits }}
+          BACKEND_DIR: ${{ vars.BACKEND_DIR }}
+          STOREFRONT_DIR: ${{ vars.STOREFRONT_DIR }}
+        run: |
+          set -euo pipefail
+          [ -n "$EDITS" ] || { echo "::error::edits is empty"; exit 1; }
+          files=(ops/policy-fixes/apply_page_edits.py)
+          for f in $EDITS; do
+            case "$f" in *[!A-Za-z0-9._-]*) echo "::error::bad file name $f"; exit 1;; esac
+            [ -f "ops/policy-fixes/$f" ] || { echo "::error::ops/policy-fixes/$f not found"; exit 1; }
+            files+=("ops/policy-fixes/$f")
+          done
+          opts=(-i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20)
+          dest="$DEPLOY_USER@$DEPLOY_HOST"
+          dir="/tmp/page-edits-$GITHUB_RUN_ID"
+          ssh "${opts[@]}" -p "${DEPLOY_PORT:-22}" "$dest" "mkdir -p $dir"
+          scp "${opts[@]}" -P "${DEPLOY_PORT:-22}" "${files[@]}" "$dest:$dir/"
+          cmd="set -e; cd $dir; export BACKEND_DIR=$(printf '%q' "${BACKEND_DIR:-/srv/medusa/backend}") STOREFRONT_DIR=$(printf '%q' "${STOREFRONT_DIR:-/srv/medusa/storefront}");"
+          for f in $EDITS; do
+            cmd+=" echo '== dry run $f'; python3 apply_page_edits.py $f; echo '== apply $f'; python3 apply_page_edits.py $f --apply;"
+          done
+          ssh "${opts[@]}" -p "${DEPLOY_PORT:-22}" "$dest" "$cmd"
+
       - name: Run on server (${{ inputs.mode }} ${{ inputs.target }})
+        if: inputs.mode != 'page-edits'
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
