@@ -1,0 +1,38 @@
+{
+  "note": "To-do 28 Dec 2026, infinytree.com 1.24 and 1.25: damage notice 'within 48 hours' -> 'without undue delay' (matches AGB 17) on every page that says it; privacy: website improvement by analytics under consent, one GA4 retention value (14 months).",
+  "pages": [
+    {"id": "01KQCJ9FTXSMV9C25DJDMX6MT1", "label": "shipping-policy en", "edits": [
+      ["<strong>Last updated:</strong> 29 December 2026", "<strong>Last updated:</strong> 31 December 2026"],
+      ["<ol start=\"4\">", "<ol>"],
+      ["Contact us within 48 hours at ", "Contact us without undue delay at "]
+    ]},
+    {"id": "01KZ0GZ4TYWWPE3QBVV2DG9NWT", "label": "shipping-policy de-DE", "edits": [
+      ["<strong>Zuletzt aktualisiert:</strong> 29. Dezember 2026", "<strong>Zuletzt aktualisiert:</strong> 31. Dezember 2026"],
+      ["Kontaktieren Sie uns innerhalb von <strong>48 Stunden</strong> unter", "Kontaktieren Sie uns <strong>unverzüglich</strong> unter"]
+    ]},
+    {"id": "01KQCJB7G18B7GH6FJM7EHSWQ9", "label": "returns-and-refunds en", "edits": [
+      ["<strong>Last updated:</strong> 4 May 2026", "<strong>Last updated:</strong> 31 December 2026"],
+      ["</a> within 48 hours with your order number", "</a> without undue delay with your order number"]
+    ]},
+    {"id": "01KYZDVWDNJRP1TXVKH3993YQY", "label": "returns-and-refunds de-DE", "edits": [
+      ["<strong>Zuletzt aktualisiert:</strong> 4. Mai 2026", "<strong>Zuletzt aktualisiert:</strong> 31. Dezember 2026"],
+      ["innerhalb von <strong>48 Stunden</strong> nach Erhalt unter", "<strong>unverzüglich</strong> nach Erhalt unter"]
+    ]},
+    {"id": "01M45XGA8SHF7JZ8H1PFS29MD3", "label": "customer-care en", "edits": [
+      ["</a> within 48 hours.</p>", "</a> without undue delay.</p>"]
+    ]},
+    {"id": "01M45XKRV2J34BG9CQSAGHBKHQ", "label": "customer-care de-DE", "edits": [
+      ["Kontaktieren Sie uns innerhalb von 48 Stunden unter", "Kontaktieren Sie uns unverzüglich unter"]
+    ]},
+    {"id": "01KQCH9065BMSEG09SY3AS282E", "label": "privacy-policy en", "edits": [
+      ["<strong>Last updated:</strong> 25 October 2026", "<strong>Last updated:</strong> 31 December 2026"],
+      ["<p>Improving our website and services</p></td><td colspan=\"1\" rowspan=\"1\"><p>Art. 6(1)(f) - Legitimate interest</p>", "<p>Improving our website through usage analysis (Google Analytics, only if you allow analytics cookies)</p></td><td colspan=\"1\" rowspan=\"1\"><p>Art. 6(1)(a) - Consent</p>"],
+      ["Technical/usage data: for the period configured in our analytics tools, normally no longer than 26 months", "Analytics data (Google Analytics): 14 months, see Section 6"]
+    ]},
+    {"id": "01KZ0HE7WF9WM7WF0EWJ8F1P6K", "label": "privacy-policy de-DE", "edits": [
+      ["<strong>Zuletzt aktualisiert:</strong> 25. Oktober 2026", "<strong>Zuletzt aktualisiert:</strong> 31. Dezember 2026"],
+      ["<p>Verbesserung unserer Website und Dienstleistungen</p></td><td colspan=\"1\" rowspan=\"1\"><p>Art. 6 Abs. 1 lit. f DSGVO – Berechtigtes Interesse</p>", "<p>Verbesserung unserer Website durch Nutzungsanalyse (Google Analytics, nur wenn Sie Analyse-Cookies erlauben)</p></td><td colspan=\"1\" rowspan=\"1\"><p>Art. 6 Abs. 1 lit. a DSGVO – Einwilligung</p>"],
+      ["<strong>Technische Daten und Nutzungsdaten:</strong> Für den in unseren Analysewerkzeugen festgelegten Zeitraum, in der Regel höchstens <strong>26 Monate</strong>.", "<strong>Analysedaten (Google Analytics):</strong> <strong>14 Monate</strong>, siehe Abschnitt 6."]
+    ]}
+  ]
+}
